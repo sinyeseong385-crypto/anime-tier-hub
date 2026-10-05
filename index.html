@@ -277,6 +277,7 @@
   }
   .modal-body{font-size:14px; line-height:1.6; color:#3a3630; white-space:pre-wrap;}
   .modal-body.empty{color:#a39d8f; font-family:'JetBrains Mono',monospace; font-size:12.5px;}
+  .comment-section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);}.comment-section h3{margin:0 0 10px;font-size:16px;}.comment-form{display:grid;gap:8px;}.comment-form input,.comment-form textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font:13px 'Inter',sans-serif;}.comment-form textarea{min-height:70px;resize:vertical;}.comment-form .login-btn{justify-self:end;font-size:12px;padding:8px 12px;}.comment-list{display:grid;gap:9px;margin-top:14px;max-height:280px;overflow:auto;padding-right:2px;}.comment-empty{color:var(--muted);font-size:13px;padding:8px 0;}.comment-item{padding:11px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;}.comment-meta{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:11px;color:var(--muted);}.comment-author{font-weight:800;color:#3d347d;}.comment-text{white-space:pre-wrap;font-size:13px;line-height:1.5;}.comment-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px;}.comment-actions button{border:0;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;background:#e9e7ff;color:#5546df;}.comment-actions .comment-delete{background:#fee2e2;color:#b91c1c;}.comment-edit-box{width:100%;min-height:65px;border:1px solid #a8a0ff;border-radius:8px;padding:8px;font:13px 'Inter',sans-serif;resize:vertical;}
 
   /* ADMIN DESC MANAGER */
   .desc-manager{margin-top:22px; padding-top:18px; border-top:2px dashed var(--ink);}
@@ -592,6 +593,15 @@
       <button class="modal-close" id="descModalClose">×</button>
     </div>
     <div class="modal-body" id="descModalBody"></div>
+    <section class="comment-section" id="commentSection">
+      <h3>댓글</h3>
+      <form class="comment-form" id="commentForm">
+        <input id="commentName" type="text" maxlength="16" placeholder="닉네임 (선택)">
+        <textarea id="commentText" maxlength="500" placeholder="이 애니에 대한 댓글을 남겨 보세요" required></textarea>
+        <button type="submit" class="login-btn">댓글 등록</button>
+      </form>
+      <div class="comment-list" id="commentList"></div>
+    </section>
   </div>
 </div>
 
@@ -671,7 +681,7 @@ const GRADIENTS = [
 function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
 function makeId(){ return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
-let state = { items:{}, assignment:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, tiers:TIER_DEFS };
+let state = { items:{}, assignment:{}, comments:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, tiers:TIER_DEFS };
 let isAdmin = false;
 let sharedStorageReady = false;
 let applyingSharedState = false;
@@ -684,7 +694,8 @@ let pendingChoiceImages = [[],[],[],[]];
 let examAdminType = 'test';
 
 function normalizeState(data){
-  state = {items:{}, assignment:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, ...data};
+  state = {items:{}, assignment:{}, comments:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, ...data};
+  if(!state.comments || typeof state.comments !== 'object') state.comments={};
   state.exams = {settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}, ...state.exams};
   state.exams.settings = {midterm:false,final:false, ...(state.exams.settings || {})};
   state.exams.questions = {test:[],midterm:[],final:[], ...(state.exams.questions || {})};
@@ -701,7 +712,7 @@ function normalizeState(data){
   state.tiers = TIER_DEFS;
 }
 function seedDefaults(){
-  state = {items:{}, assignment:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, tiers:DEFAULT_TIER_DEFS.map(t=>({...t}))};
+  state = {items:{}, assignment:{}, comments:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, tiers:DEFAULT_TIER_DEFS.map(t=>({...t}))};
   TIER_DEFS = state.tiers;
   Object.entries(SEED_DATA).forEach(([tierId, names])=>{
     names.forEach(name=>{
@@ -1489,9 +1500,63 @@ function onPointerUp(e){
 }
 
 /* ---------- DESCRIPTION MODAL ---------- */
+let activeDescriptionItemId = null;
+function commentProfile(){
+  const key='atier-comment-profile-v1';
+  try{
+    const saved=JSON.parse(localStorage.getItem(key)||'null');
+    if(saved?.id) return saved;
+    const profile={id:(crypto.randomUUID?.()||`c${Date.now()}${Math.random()}`),name:''};
+    localStorage.setItem(key,JSON.stringify(profile)); return profile;
+  }catch(error){ return {id:'local-commenter',name:''}; }
+}
+function renderComments(itemId){
+  const list=document.getElementById('commentList');
+  const profile=commentProfile();
+  const comments=Array.isArray(state.comments?.[itemId]) ? state.comments[itemId] : [];
+  list.innerHTML='';
+  if(!comments.length){ list.innerHTML='<div class="comment-empty">아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.</div>'; return; }
+  comments.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).forEach(comment=>{
+    const item=document.createElement('article'); item.className='comment-item';
+    const meta=document.createElement('div'); meta.className='comment-meta';
+    const author=document.createElement('span'); author.className='comment-author'; author.textContent=comment.name||'익명';
+    const date=document.createElement('span'); date.textContent=comment.editedAt ? '수정됨' : new Date(comment.createdAt||Date.now()).toLocaleDateString('ko-KR');
+    meta.append(author,date);
+    const text=document.createElement('div'); text.className='comment-text'; text.textContent=comment.text;
+    item.append(meta,text);
+    const canEdit=comment.authorId===profile.id;
+    if(canEdit||isAdmin){
+      const actions=document.createElement('div'); actions.className='comment-actions';
+      if(canEdit){
+        const edit=document.createElement('button'); edit.type='button'; edit.textContent='수정';
+        edit.addEventListener('click',()=>{
+          const editor=document.createElement('textarea'); editor.className='comment-edit-box'; editor.value=comment.text;
+          const saveEdit=document.createElement('button'); saveEdit.type='button'; saveEdit.textContent='저장';
+          const cancel=document.createElement('button'); cancel.type='button'; cancel.textContent='취소';
+          actions.replaceChildren(saveEdit,cancel); text.replaceWith(editor);
+          cancel.addEventListener('click',()=>renderComments(itemId));
+          saveEdit.addEventListener('click',async()=>{
+            const value=editor.value.trim(); if(!value) return;
+            const target=state.comments[itemId]?.find(entry=>entry.id===comment.id); if(!target) return;
+            target.text=value.slice(0,500); target.editedAt=Date.now(); await save(); renderComments(itemId);
+          });
+        });
+        actions.appendChild(edit);
+      }
+      const remove=document.createElement('button'); remove.type='button'; remove.className='comment-delete'; remove.textContent='삭제';
+      remove.addEventListener('click',async()=>{
+        if(!confirm(isAdmin&&!canEdit?'관리자 권한으로 이 댓글을 삭제할까요?':'이 댓글을 삭제할까요?')) return;
+        state.comments[itemId]=(state.comments[itemId]||[]).filter(entry=>entry.id!==comment.id); await save(); renderComments(itemId);
+      });
+      actions.appendChild(remove); item.appendChild(actions);
+    }
+    list.appendChild(item);
+  });
+}
 function openDescModal(itemId){
   const item = state.items[itemId];
   if(!item) return;
+  activeDescriptionItemId=itemId;
   document.getElementById('descModalTitle').textContent = item.name;
   const descEl = document.getElementById('descModalBody');
   if(item.desc && item.desc.trim()){
@@ -1501,6 +1566,9 @@ function openDescModal(itemId){
     descEl.textContent = '아직 등록된 설명이 없습니다. 관리자 권한 위젯에서 추가할 수 있어요.';
     descEl.classList.add('empty');
   }
+  document.getElementById('commentName').value=commentProfile().name||'';
+  document.getElementById('commentText').value='';
+  renderComments(itemId);
   document.getElementById('descModal').classList.add('show');
 }
 function closeDescModal(){
@@ -1509,6 +1577,17 @@ function closeDescModal(){
 document.getElementById('descModalClose').addEventListener('click', closeDescModal);
 document.getElementById('descModal').addEventListener('click', (e)=>{
   if(e.target.id === 'descModal') closeDescModal();
+});
+document.getElementById('commentForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!activeDescriptionItemId) return;
+  const text=document.getElementById('commentText').value.trim(); if(!text) return;
+  const profile=commentProfile();
+  profile.name=document.getElementById('commentName').value.trim().slice(0,16);
+  try{ localStorage.setItem('atier-comment-profile-v1',JSON.stringify(profile)); }catch(error){}
+  if(!Array.isArray(state.comments[activeDescriptionItemId])) state.comments[activeDescriptionItemId]=[];
+  state.comments[activeDescriptionItemId].push({id:`comment-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,authorId:profile.id,name:profile.name||'익명',text:text.slice(0,500),createdAt:Date.now()});
+  await save(); document.getElementById('commentText').value=''; renderComments(activeDescriptionItemId);
 });
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeDescModal(); });
 
