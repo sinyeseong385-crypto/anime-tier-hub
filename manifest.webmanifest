@@ -1,0 +1,12 @@
+{
+  "name": "ATier - 애니메이션 티어리스트",
+  "short_name": "ATier",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#6255df",
+  "lang": "ko",
+  "icons": [
+    {"src":"atier-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
