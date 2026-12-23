@@ -446,6 +446,10 @@
   .year-end-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .year-end-edit-fields input,.year-end-edit-fields select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font:13px 'Inter',sans-serif;background:#fff}
   .year-end-edit-fields input:first-of-type{grid-column:1/-1}
+  .year-end-file-label{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;border:1px dashed #8b83e8;border-radius:9px;background:#f7f6ff;color:#5145c6;font-size:12px;font-weight:800;cursor:pointer}
+  .year-end-file-input{font-size:12px!important;padding:6px!important}
+  .year-end-upload-status{grid-column:1/-1;color:#64748b;font-size:11px;min-height:16px}
+  .year-end-link-hint{margin-top:6px;color:#6558e8;font-size:11px;font-weight:800}
   @media(max-width:700px){.year-end-track{grid-auto-columns:72%}.year-end{padding:15px 13px}.year-end-hint{font-size:10px}}
 
 </style>
@@ -674,6 +678,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js';
 import { getDatabase, onValue, ref, set } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js';
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-storage.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDevMWMYEHunhJLFDSET7V5HWOz6nY_pBo',
@@ -687,6 +692,7 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const firebaseAuth = getAuth(firebaseApp);
 const firebaseDatabase = getDatabase(firebaseApp);
+const firebaseStorage = getStorage(firebaseApp);
 const sharedStateRef = ref(firebaseDatabase, 'animeTierHub/state');
 
 document.title = 'ATier';
@@ -792,6 +798,7 @@ function normalizeYearEndHighlights(){
   })).map(item=>({
     title:String(item.title || '').slice(0,120),
     image:String(item.image || ''),
+    link:String(item.link || ''),
     type:item.type === '곡' ? '곡' : '작품'
   }));
 }
@@ -801,7 +808,8 @@ function renderYearEnd(){
   normalizeYearEndHighlights();
   track.replaceChildren();
   state.homeHighlights.forEach((item,index)=>{
-    const card=document.createElement('article'); card.className='year-end-card';
+    const card=document.createElement(item.link ? 'a' : 'article'); card.className='year-end-card';
+    if(item.link){card.href=item.link;card.target='_blank';card.rel='noopener noreferrer';card.title='링크 열기';card.style.display='block';card.style.color='inherit';card.style.textDecoration='none';}
     if(item.image){
       const img=document.createElement('img'); img.className='year-end-image'; img.src=item.image;
       img.alt=item.title || '2026 결산 이미지'; img.loading='lazy';
@@ -811,7 +819,9 @@ function renderYearEnd(){
     const info=document.createElement('div'); info.className='year-end-card-info';
     const type=document.createElement('span'); type.className='year-end-type'; type.textContent=item.type;
     const name=document.createElement('div'); name.className='year-end-name'; name.textContent=item.title || `항목 ${index+1} · 관리자 설정 대기`;
-    info.append(type,name); card.appendChild(info); track.appendChild(card);
+    info.append(type,name);
+    if(item.link){const hint=document.createElement('div');hint.className='year-end-link-hint';hint.textContent='▶ 링크 열기';info.appendChild(hint);}
+    card.appendChild(info); track.appendChild(card);
   });
 }
 function renderYearEndEditor(){
@@ -822,21 +832,46 @@ function renderYearEndEditor(){
     const number=document.createElement('div'); number.className='year-end-edit-number'; number.textContent=String(i+1).padStart(2,'0');
     const fields=document.createElement('div'); fields.className='year-end-edit-fields';
     const title=document.createElement('input'); title.type='text'; title.maxLength=120; title.placeholder='작품 또는 곡 이름'; title.value=item.title;
-    const image=document.createElement('input'); image.type='url'; image.placeholder='사진 이미지 URL (https://...)'; image.value=item.image;
+    const imageLabel=document.createElement('label'); imageLabel.className='year-end-file-label'; imageLabel.textContent='사진 파일 선택';
+    const image=document.createElement('input'); image.type='file'; image.accept='image/*'; image.className='year-end-file-input';
+    const imageStatus=document.createElement('span'); imageStatus.className='year-end-upload-status'; imageStatus.textContent=item.image ? '사진 등록됨 · 새 파일을 선택하면 교체' : '아직 사진이 없습니다.';
+    const link=document.createElement('input'); link.type='url'; link.placeholder='노래/작품 링크 (https://...)'; link.value=item.link || '';
     const type=document.createElement('select');
     [['작품','작품'],['곡','곡']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;type.appendChild(option);});
-    type.value=item.type; fields.append(title,image,type); row.append(number,fields); editor.appendChild(row);
-    row._getValue=()=>({title:title.value.trim(),image:image.value.trim(),type:type.value});
+    type.value=item.type;
+    fields.append(title,imageLabel,image,imageStatus,link,type); row.append(number,fields); editor.appendChild(row);
+    row._imageUrl=item.image || '';
+    image.addEventListener('change',async()=>{
+      const file=image.files && image.files[0]; if(!file) return;
+      if(!file.type.startsWith('image/')){imageStatus.textContent='이미지 파일만 올릴 수 있습니다.';image.value='';return;}
+      if(file.size>8*1024*1024){imageStatus.textContent='파일은 8MB 이하로 선택해 주세요.';image.value='';return;}
+      imageStatus.textContent='업로드 중...'; image.disabled=true;
+      try{
+        if(!firebaseAuth.currentUser) await signInAnonymously(firebaseAuth);
+        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80) || 'image';
+        const path=`year-end/${Date.now()}-${i}-${safeName}`;
+        const uploaded=await uploadBytes(storageRef(firebaseStorage,path),file,{contentType:file.type});
+        row._imageUrl=await getDownloadURL(uploaded.ref);
+        imageStatus.textContent='✅ 사진 업로드 완료';
+      }catch(error){
+        console.error('Year-end image upload failed:',error);
+        imageStatus.textContent='업로드 실패: Firebase Storage 설정/권한을 확인해 주세요.';
+      }finally{image.disabled=false;}
+    });
+    row._getValue=()=>({title:title.value.trim(),image:row._imageUrl,link:link.value.trim(),type:type.value});
   }
   const saveButton=document.getElementById('yearEndSaveBtn');
   if(saveButton) saveButton.onclick=async()=>{
     const rows=[...editor.children];
-    if(rows.some(row=>{const value=row._getValue().image;return value && !/^https?:\/\//i.test(value);})){
-      const msg=document.getElementById('yearEndSaveMsg'); if(msg) msg.textContent='이미지 주소는 https:// 또는 http://로 시작해야 합니다.'; return;
+    if(rows.some(row=>{const value=row._getValue().link;return value && !/^https?:\/\//i.test(value);} )){
+      const msg=document.getElementById('yearEndSaveMsg'); if(msg) msg.textContent='링크는 https:// 또는 http://로 시작해야 합니다.'; return;
+    }
+    if(rows.some(row=>row.querySelector('input[type="file"]').disabled)){
+      const msg=document.getElementById('yearEndSaveMsg'); if(msg) msg.textContent='사진 업로드가 끝난 뒤 저장해 주세요.'; return;
     }
     state.homeHighlights=rows.map(row=>row._getValue());
     await save(); renderYearEnd();
-    const msg=document.getElementById('yearEndSaveMsg'); if(msg) msg.textContent='✅ 2026 결산 배너가 저장되었습니다.';
+    const msg=document.getElementById('yearEndSaveMsg'); if(msg) msg.textContent='✅ 2026 결산 항목이 저장되었습니다.';
   };
 }
 
@@ -1944,7 +1979,7 @@ function renderAdmin(){
       <details class="admin-section">
         <summary>🎧 2026 결산 배너 관리</summary>
         <div class="admin-section-body">
-          <p class="tier-manager-note">메인 표지 아래에 표시되는 4개 항목의 이름, 사진 주소, 종류를 설정합니다.</p>
+          <p class="tier-manager-note">각 항목에 사진 파일과 노래/작품 링크를 함께 등록할 수 있습니다. 메인 배너에서 항목을 클릭하면 링크가 열립니다.</p>
           <div id="yearEndEditor" class="year-end-editor"></div>
           <button type="button" class="login-btn" id="yearEndSaveBtn">2026 결산 저장</button>
           <div class="desc-save-msg" id="yearEndSaveMsg"></div>
