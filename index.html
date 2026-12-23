@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#6255df">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ATier">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./atier-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./atier-icon.svg">
 <title>애니 티어 허브</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -379,7 +384,7 @@
     padding:28px 30px;
     display:flex;
     align-items:flex-end;
-    background-image:linear-gradient(180deg,rgba(10,12,38,.03) 38%,rgba(10,12,38,.75) 100%),url('atier-cover.png');
+    background-image:linear-gradient(180deg,rgba(10,12,38,.03) 38%,rgba(10,12,38,.75) 100%),url('atier-cover.webp');
     background-size:cover;
     /* 아래는 잘려도 원본 상단의 ATier 로고는 항상 남긴다. */
     background-position:center top;
@@ -421,6 +426,28 @@
   .pv-panel{max-width:1060px;margin:0 auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 9px 25px rgba(30,41,59,.06);}.pv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.pv-head h2{margin:0 0 7px}.pv-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.pv-manager{display:none;grid-template-columns:120px 1fr 1fr auto;gap:8px;margin-top:16px;padding:12px;border:1px dashed #aaa3ff;border-radius:12px;background:#fafaff}.pv-manager.show{display:grid}.pv-manager input,.pv-manager select{min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:9px;font:13px 'Inter',sans-serif}.pv-year-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}.pv-year-tabs button{border:1px solid #d7d2ff;border-radius:999px;padding:8px 14px;background:#f6f5ff;color:#5b4ce1;font-weight:800;cursor:pointer}.pv-year-tabs button.active{background:#6558e8;color:#fff;border-color:#6558e8}.pv-status{min-height:22px;color:#5b4ce1;font-size:13px;font-weight:700;margin-bottom:12px}.pv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pv-card{overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 5px 14px rgba(30,41,59,.07)}.pv-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eef0f7}.pv-card-body{padding:11px}.pv-card-title{font-size:14px;font-weight:800;line-height:1.45;min-height:41px}.pv-card-meta{margin-top:7px;color:var(--muted);font-size:11px;line-height:1.45}.pv-card a{display:inline-block;margin-top:9px;color:#594bdc;font-size:12px;font-weight:800;text-decoration:none}.pv-delete{float:right;border:0;border-radius:7px;padding:5px 7px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer}@media(max-width:760px){.pv-head{display:grid}.pv-grid{grid-template-columns:1fr 1fr}.pv-manager{grid-template-columns:1fr 1fr}.pv-manager .login-btn{grid-column:1/-1}}@media(max-width:460px){.pv-grid,.pv-manager{grid-template-columns:1fr}.pv-panel{padding:16px}}
   @media(max-width:680px){.exam-choice-grid{grid-template-columns:1fr;}.exam-choices-input{grid-template-columns:1fr;}.exam-panel{padding:18px;}.exam-question h3{font-size:15px;}.caption-tool{padding:16px;}.caption-tool .login-btn{width:100%;min-height:46px;}}
   @media (max-width:560px){.hero{padding:32px 25px}.widget-card{min-height:160px}.tier-badge{flex-basis:70px;font-size:13px}.wrap,#topbar{padding-left:15px;padding-right:15px}#view-home .hero{min-height:300px;padding:18px;background-position:center top;}#view-home .hero p{font-size:12px;}}
+
+  /* 2026 YEAR-END HIGHLIGHTS */
+  .year-end{margin:18px 0 26px;padding:18px;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 28px rgba(30,41,59,.07);overflow:hidden}
+  .year-end-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
+  .year-end-kicker{font:800 11px 'JetBrains Mono',monospace;letter-spacing:1.5px;color:#6d5dfc;text-transform:uppercase}
+  .year-end-title{margin:3px 0 0;font:800 clamp(20px,3vw,27px) 'Inter',sans-serif;letter-spacing:-1px;color:#172033}
+  .year-end-hint{font-size:11px;color:#94a3b8;white-space:nowrap}
+  .year-end-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 30px)/4);gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin}
+  .year-end-card{min-width:0;scroll-snap-align:start;border:1px solid #e5e7eb;border-radius:15px;background:#fff;overflow:hidden}
+  .year-end-image{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:linear-gradient(135deg,#ecebff,#dff7f1)}
+  .year-end-image-placeholder{display:grid;place-items:center;color:#9297ab;font-size:28px}
+  .year-end-card-info{padding:10px 11px 12px}
+  .year-end-type{display:inline-block;margin-bottom:5px;padding:3px 7px;border-radius:999px;background:#f0efff;color:#5c4de1;font-size:10px;font-weight:800}
+  .year-end-name{font-size:13px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+  .year-end-editor{display:grid;gap:12px;margin-top:12px}
+  .year-end-edit-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .year-end-edit-number{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#f0efff;color:#5c4de1;font-weight:900}
+  .year-end-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .year-end-edit-fields input,.year-end-edit-fields select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font:13px 'Inter',sans-serif;background:#fff}
+  .year-end-edit-fields input:first-of-type{grid-column:1/-1}
+  @media(max-width:700px){.year-end-track{grid-auto-columns:72%}.year-end{padding:15px 13px}.year-end-hint{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -438,6 +465,13 @@
       <h1>애니 티어<span>허브</span></h1>
       <p>// 원하는 위젯을 선택하세요</p>
     </div>
+    <section class="year-end" aria-label="2026 결산">
+      <div class="year-end-head">
+        <div><div class="year-end-kicker">ATIER · YEAR IN REVIEW</div><h2 class="year-end-title">2026 결산</h2></div>
+        <div class="year-end-hint">← 옆으로 넘겨보기 →</div>
+      </div>
+      <div class="year-end-track" id="yearEndTrack"></div>
+    </section>
     <div class="widget-grid">
       <div class="widget-card" data-target="tier">
         <div class="widget-icon">🏆</div>
@@ -711,7 +745,7 @@ const GRADIENTS = [
 function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
 function makeId(){ return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
-let state = { items:{}, assignment:{}, comments:{}, pvs:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, tiers:TIER_DEFS };
+let state = { homeHighlights:Array.from({length:4},()=>({title:'',image:'',type:'작품'})), items:{}, assignment:{}, comments:{}, pvs:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, tiers:TIER_DEFS };
 let isAdmin = false;
 let sharedStorageReady = false;
 let applyingSharedState = false;
@@ -733,7 +767,7 @@ async function notifyNewPvs(nextPvs){
 let deferredInstallPrompt = null;
 const installButton=document.getElementById('pwaInstallBtn');
 const pvAlertButton=document.getElementById('pvAlertBtn');
-if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).catch(error=>console.warn('ATier 서비스워커 등록 실패:', error));
 window.addEventListener('beforeinstallprompt',event=>{ event.preventDefault(); deferredInstallPrompt=event; installButton.hidden=false; });
 installButton.addEventListener('click',async()=>{ if(!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt=null; installButton.hidden=true; });
 window.addEventListener('appinstalled',()=>{ installButton.hidden=true; });
@@ -750,8 +784,65 @@ let pendingExamImages = [];
 let pendingChoiceImages = [[],[],[],[]];
 let examAdminType = 'test';
 
+
+function normalizeYearEndHighlights(){
+  const existing = Array.isArray(state.homeHighlights) ? state.homeHighlights : [];
+  state.homeHighlights = Array.from({length:4},(_,i)=>({
+    title:'', image:'', type:'작품', ...(existing[i] && typeof existing[i]==='object' ? existing[i] : {})
+  })).map(item=>({
+    title:String(item.title || '').slice(0,120),
+    image:String(item.image || ''),
+    type:item.type === '곡' ? '곡' : '작품'
+  }));
+}
+function renderYearEnd(){
+  const track=document.getElementById('yearEndTrack');
+  if(!track) return;
+  normalizeYearEndHighlights();
+  track.replaceChildren();
+  state.homeHighlights.forEach((item,index)=>{
+    const card=document.createElement('article'); card.className='year-end-card';
+    if(item.image){
+      const img=document.createElement('img'); img.className='year-end-image'; img.src=item.image;
+      img.alt=item.title || '2026 결산 이미지'; img.loading='lazy';
+      img.onerror=()=>{img.remove();const fallback=document.createElement('div');fallback.className='year-end-image year-end-image-placeholder';fallback.textContent='🖼️';card.insertBefore(fallback,card.firstChild);};
+      card.appendChild(img);
+    }else{const fallback=document.createElement('div');fallback.className='year-end-image year-end-image-placeholder';fallback.textContent='✨';card.appendChild(fallback);}
+    const info=document.createElement('div'); info.className='year-end-card-info';
+    const type=document.createElement('span'); type.className='year-end-type'; type.textContent=item.type;
+    const name=document.createElement('div'); name.className='year-end-name'; name.textContent=item.title || `항목 ${index+1} · 관리자 설정 대기`;
+    info.append(type,name); card.appendChild(info); track.appendChild(card);
+  });
+}
+function renderYearEndEditor(){
+  const editor=document.getElementById('yearEndEditor'); if(!editor) return;
+  normalizeYearEndHighlights(); editor.replaceChildren();
+  for(let i=0;i<4;i++){
+    const item=state.homeHighlights[i]; const row=document.createElement('div'); row.className='year-end-edit-row';
+    const number=document.createElement('div'); number.className='year-end-edit-number'; number.textContent=String(i+1).padStart(2,'0');
+    const fields=document.createElement('div'); fields.className='year-end-edit-fields';
+    const title=document.createElement('input'); title.type='text'; title.maxLength=120; title.placeholder='작품 또는 곡 이름'; title.value=item.title;
+    const image=document.createElement('input'); image.type='url'; image.placeholder='사진 이미지 URL (https://...)'; image.value=item.image;
+    const type=document.createElement('select');
+    [['작품','작품'],['곡','곡']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;type.appendChild(option);});
+    type.value=item.type; fields.append(title,image,type); row.append(number,fields); editor.appendChild(row);
+    row._getValue=()=>({title:title.value.trim(),image:image.value.trim(),type:type.value});
+  }
+  const saveButton=document.getElementById('yearEndSaveBtn');
+  if(saveButton) saveButton.onclick=async()=>{
+    const rows=[...editor.children];
+    if(rows.some(row=>{const value=row._getValue().image;return value && !/^https?:\/\//i.test(value);})){
+      const msg=document.getElementById('yearEndSaveMsg'); if(msg) msg.textContent='이미지 주소는 https:// 또는 http://로 시작해야 합니다.'; return;
+    }
+    state.homeHighlights=rows.map(row=>row._getValue());
+    await save(); renderYearEnd();
+    const msg=document.getElementById('yearEndSaveMsg'); if(msg) msg.textContent='✅ 2026 결산 배너가 저장되었습니다.';
+  };
+}
+
 function normalizeState(data){
-  state = {items:{}, assignment:{}, comments:{}, pvs:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, ...data};
+  state = {homeHighlights:Array.from({length:4},()=>({title:'',image:'',type:'작품'})), items:{}, assignment:{}, comments:{}, pvs:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, ...data};
+  normalizeYearEndHighlights();
   if(!state.comments || typeof state.comments !== 'object') state.comments={};
   if(!state.pvs || typeof state.pvs !== 'object') state.pvs={};
   state.exams = {settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}, ...state.exams};
@@ -770,7 +861,7 @@ function normalizeState(data){
   state.tiers = TIER_DEFS;
 }
 function seedDefaults(){
-  state = {items:{}, assignment:{}, comments:{}, pvs:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, tiers:DEFAULT_TIER_DEFS.map(t=>({...t}))};
+  state = {homeHighlights:Array.from({length:4},()=>({title:'',image:'',type:'작품'})), items:{}, assignment:{}, comments:{}, pvs:{}, scenes:[], songs:{}, songAssignment:{}, deletedSongKeys:{}, exams:{settings:{midterm:false,final:false},questions:{test:[],midterm:[],final:[]}}, tiers:DEFAULT_TIER_DEFS.map(t=>({...t}))};
   TIER_DEFS = state.tiers;
   Object.entries(SEED_DATA).forEach(([tierId, names])=>{
     names.forEach(name=>{
@@ -820,6 +911,7 @@ async function load(){
 }
 
 function refreshVisibleView(){
+  if(document.getElementById('view-home').classList.contains('active')) renderYearEnd();
   if(document.getElementById('view-tier').classList.contains('active')) renderTier();
   if(document.getElementById('view-music').classList.contains('active')) renderMusic();
   if(document.getElementById('view-exam').classList.contains('active')) renderExam();
@@ -1849,6 +1941,15 @@ function renderAdmin(){
           <div id="examManager"></div>
         </div>
       </details>
+      <details class="admin-section">
+        <summary>🎧 2026 결산 배너 관리</summary>
+        <div class="admin-section-body">
+          <p class="tier-manager-note">메인 표지 아래에 표시되는 4개 항목의 이름, 사진 주소, 종류를 설정합니다.</p>
+          <div id="yearEndEditor" class="year-end-editor"></div>
+          <button type="button" class="login-btn" id="yearEndSaveBtn">2026 결산 저장</button>
+          <div class="desc-save-msg" id="yearEndSaveMsg"></div>
+        </div>
+      </details>
     `;
     document.getElementById('logoutBtn').addEventListener('click', ()=>{
       isAdmin = false;
@@ -1858,6 +1959,7 @@ function renderAdmin(){
     renderTierManager();
     populateSongManager();
     renderExamManager();
+    renderYearEndEditor();
   }else{
     panel.innerHTML = `
       <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#67615a;">비밀번호를 입력하면 티어표 편집 권한이 활성화됩니다.</div>
@@ -2110,6 +2212,7 @@ function tryLogin(){
 /* ---------- INIT ---------- */
 (async function init(){
   await load();
+  renderYearEnd();
   await initSharedStorage();
 })();
 </script>
